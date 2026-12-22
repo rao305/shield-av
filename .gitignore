@@ -20,7 +20,7 @@ venv/
 .coverage
 htmlcov/
 
-# Data, checkpoints, and run outputs (anchored to repo root)
+# Data, checkpoints, and run outputs (leading slash)
 /data/
 /artifacts/
 /checkpoints/
