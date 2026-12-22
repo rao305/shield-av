@@ -1,0 +1,43 @@
+# Local engineering notes (kept local-only)
+AGENTS.md
+WORKFLOW.md
+ROADMAP.md
+CLAUDE.md
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Data, checkpoints, and run outputs (anchored to repo root)
+/data/
+/artifacts/
+/checkpoints/
+/outputs/
+/results/
+/logs/
+*.parquet
+*.tar
+*.tar.gz
+*.zip
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.onnx.data
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
