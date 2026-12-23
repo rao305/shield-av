@@ -215,3 +215,27 @@ def test_real_scenario_features_finite():
         planner = LearnedPolicyPlanner()
         result = ClosedLoopSimulator("log_replay").rollout(scenario, planner)
         assert np.all(np.isfinite(result.record.ego_center))
+
+
+def test_learned_planner_returns_control_and_consistent_trajectory():
+    scenario = _scenario(
+        [
+            _straight_track("AV", "vehicle", 0.0, 0.0, 8.0),
+            _straight_track("lead", "vehicle", 30.0, 0.0, 8.0),
+        ]
+    )
+    result = ClosedLoopSimulator("log_replay").rollout(scenario, LearnedPolicyPlanner())
+    planned = [p for p in result.record.planned if p is not None]
+    assert planned and all(p.shape == (30, 4) for p in planned)
+    # The jerk limit keeps consecutive acceleration commands close together.
+    accel = result.record.executed_control[:, 0]
+    assert np.all(np.abs(np.diff(accel)) <= 0.3 + 1e-6)
+    assert np.all(accel <= 2.3 + 1e-6)
+
+
+def test_learned_planner_resets_tracking_state_between_rollouts():
+    scenario = _scenario([_straight_track("AV", "vehicle", 0.0, 0.0, 8.0)])
+    planner = LearnedPolicyPlanner()
+    first = ClosedLoopSimulator("log_replay").rollout(scenario, planner)
+    second = ClosedLoopSimulator("log_replay").rollout(scenario, planner)
+    np.testing.assert_allclose(first.record.ego_center, second.record.ego_center)

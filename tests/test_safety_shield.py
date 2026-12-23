@@ -306,3 +306,25 @@ def test_real_data_shield_reduces_constant_velocity_failures(mode):
     assert cv_shield["collision_rate"] <= 0.5 * cv["collision_rate"]
     assert cv_shield["off_road_rate"] < cv["off_road_rate"]
     assert rule["off_road_rate"] <= cv["off_road_rate"]
+
+
+def test_kinematic_check_ignores_steering_requests_at_walking_speed():
+    from shield_plan.shield.checks import check_kinematics
+    from shield_plan.shield.rollout import Rollout
+
+    def rollout(speed: float, steer_request: float) -> Rollout:
+        return Rollout(
+            center=np.zeros((1, 4, 2)),
+            heading=np.zeros((1, 4)),
+            speed=np.full((1, 4), speed),
+            steering=np.zeros((1, 4)),
+            accel_cmd=np.zeros((1, 3)),
+            steer_cmd=np.full((1, 3), steer_request),
+        )
+
+    assert not check_kinematics(rollout(0.2, 0.9))[0]
+    assert check_kinematics(rollout(8.0, 0.9))[0]
+    assert not check_kinematics(rollout(8.0, 0.3))[0]
+    fast_accel = rollout(8.0, 0.0)
+    fast_accel.accel_cmd[0, 1] = 6.0
+    assert check_kinematics(fast_accel)[0]

@@ -241,8 +241,18 @@ def check_kinematics(
     rollout: Rollout,
     accel_tolerance: float = 0.5,
     steer_tolerance: float = 0.02,
+    steer_check_min_speed: float = 1.0,
 ) -> np.ndarray:
-    """Flag candidates whose requested commands exceed the bicycle limits before clipping."""
+    """Flag candidates whose requested commands exceed the bicycle limits before clipping.
+
+    Steering requests are only judged while the vehicle is moving faster than
+    ``steer_check_min_speed``. The steering angle enters the bicycle model through
+    ``speed * tan(steer)``, so at walking pace even a steering request beyond the limit moves
+    the vehicle almost exactly like a feasible one. Pure pursuit also asks for large steering
+    when the vehicle is nearly stopped or when the lookahead reaches the end of a short
+    reference, and those requests say nothing about whether the proposal is drivable.
+    """
     accel_bad = np.abs(rollout.accel_cmd) > MAX_ACCEL + accel_tolerance
     steer_bad = np.abs(rollout.steer_cmd) > MAX_STEER + steer_tolerance
+    steer_bad &= rollout.speed[:, :-1] > steer_check_min_speed
     return (accel_bad | steer_bad).any(axis=1)
