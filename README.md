@@ -13,24 +13,59 @@ lattice of braking and lateral-offset maneuvers, or falls back to a minimum-risk
 The simulator uses a bicycle-model ego and 6 s rollouts, with traffic replayed from the log
 or braking reactively behind the ego. The benchmark uses 2,000 held-out test scenarios.
 
-## Results
+## Closed-Loop Demos
+
+Side-by-side replays of held-out Argoverse 2 test scenarios (log-replay traffic): Pure Learned
+on the left, Learned + Safety Shield on the right. The dotted line ahead of the ego is its
+executed path over the next 1.5 s, and amber path segments mark shield interventions.
+
+![Scenario 01: Pure Learned hits the lead vehicle at 5.6 s, while Learned + Safety Shield brakes and stops behind it](docs/figures/replay_collision_avoided.gif)
+
+*Scenario 01 (Miami): Pure Learned rear-ends the lead vehicle at 5.6 s; the shield slows the ego and keeps it stopped behind the lead car.*
+
+![Scenario 04: Pure Learned leaves the drivable area at 3.1 s, while Learned + Safety Shield stays in the lane](docs/figures/replay_offroad_prevented.gif)
+
+*Scenario 04 (Washington, DC): Pure Learned drifts off the drivable area at 3.1 s; the shield (amber) keeps the ego inside the lane.*
+
+## Leaderboard
+
+### Open-Loop Evaluation Leaderboard
+
+Argoverse 2 `dev` split, N = 1,000 scenarios. The policy predicts 3.0 s; its 3.0 to 6.0 s
+positions are extrapolated at the velocity of its last two waypoints.
+
+| Planner | ADE @ 3.0 s (m) | FDE @ 3.0 s (m) | ADE @ 6.0 s (m) | FDE @ 6.0 s (m) |
+|---|---|---|---|---|
+| Constant Velocity | 0.884 | 2.406 | 3.093 | 8.413 |
+| Learned Policy | **0.302** | **0.929** | **1.492** | **4.750** |
+
+### Closed-Loop Evaluation Leaderboard
+
+Argoverse 2 `test` split, N = 2,000 held-out scenarios. Progress is the mean clipped route
+progress over moving-reference scenarios. CPU p95 is single-process planner latency per tick
+over all 2,000 test scenarios.
+
+| Traffic | Planner | Collision | At-fault | Off-road | Progress | CPU p95 |
+|---|---|---|---|---|---|---|
+| Log-replay | Constant Velocity | 19.00% | 10.80% | 6.85% | 89.03% | 0.02 ms |
+| Log-replay | Rule-Based (IDM/Frenet) | 13.80% | 3.75% | 0.70% | 80.14% | 1.28 ms |
+| Log-replay | Pure Learned | 23.75% | 14.20% | 13.05% | 92.23% | 1.98 ms |
+| Log-replay | **Learned + Safety Shield** | **4.40%** | **1.15%** | **0.15%** | **95.00%** | 8.22 ms |
+| Log-replay | Logged Human AV (reference) | 1.40% | 0.40% | 0.25% | 100.69% | n/a |
+| Reactive IDM | Constant Velocity | 12.80% | 10.80% | 6.85% | 89.03% | 0.02 ms |
+| Reactive IDM | Rule-Based (IDM/Frenet) | 6.05% | 3.95% | 0.70% | 80.29% | 1.28 ms |
+| Reactive IDM | Pure Learned | 16.25% | 14.30% | 13.00% | 92.22% | 1.99 ms |
+| Reactive IDM | **Learned + Safety Shield** | **2.55%** | **1.15%** | **0.20%** | **91.71%** | 8.15 ms |
+| Reactive IDM | Logged Human AV (reference) | 1.35% | 0.40% | 0.25% | 100.69% | n/a |
 
 With log-replay traffic, the shield cuts the pure learned policy's collision rate from 23.75%
 to 4.40% (81.5% relative) and its off-road rate from 13.05% to 0.15%, while progress rises
-from 0.922 to 0.950. It also beats the rule-based IDM baseline.
+from 92.23% to 95.00%. It also beats the rule-based IDM baseline. Shielded latency stays well
+under the 20 ms per tick budget.
 
-![Side-by-side BEV rollouts](docs/figures/bev_side_by_side.png)
+![Side-by-side BEV rollouts at the critical moment](docs/figures/bev_side_by_side.png)
 
-| Planner | Collision | At-fault | Off-road | Progress | Reactive collision | Reactive off-road | CPU p95 |
-|---|---|---|---|---|---|---|---|
-| Constant Velocity | 19.00% | 10.80% | 6.85% | 0.890 | 12.80% | 6.85% | 0.02 ms |
-| Rule-Based | 13.80% | 3.75% | 0.70% | 0.801 | 6.05% | 0.70% | 1.26 ms |
-| Pure Learned | 23.75% | 14.20% | 13.05% | 0.922 | 16.25% | 13.00% | 1.95 ms |
-| Learned + Safety Shield | 4.40% | 1.15% | 0.15% | 0.950 | 2.55% | 0.20% | 8.02 ms |
-| Logged Human AV | 1.40% | 0.40% | 0.25% | 1.007 | 1.35% | 0.25% | n/a |
-
-The first four metric columns use log-replay traffic. Progress is the mean clipped route
-progress over moving-reference scenarios.
+## How it works
 
 ```mermaid
 flowchart LR
@@ -65,6 +100,7 @@ uv venv .venv --python 3.12
 uv pip install --python .venv/bin/python -e ".[dev]"
 python scripts/download_av2_splits.py --out data/av2 --splits train dev test --threads 32
 .venv/bin/python scripts/generate_figures.py
+.venv/bin/python scripts/make_gifs.py
 .venv/bin/ruff check .
 .venv/bin/pytest
 ```
