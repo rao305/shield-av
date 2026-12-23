@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closed-Loop Replay Viewer | Safety Shield</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Closed-Loop Replay Viewer</h1>
+    <p>Argoverse 2 held-out test scenarios, 6.0 s closed-loop rollouts at 10 Hz</p>
+  </div>
+  <div class="controls">
+    <label class="ctl ctl-scenario">Scenario
+      <select id="scenario"></select>
+    </label>
+    <label class="ctl">Traffic
+      <select id="traffic">
+        <option value="primary">Log replay</option>
+        <option value="other">Reactive</option>
+      </select>
+    </label>
+    <label class="ctl">Layout
+      <select id="layout">
+        <option value="split">Side by side</option>
+        <option value="single">Single view</option>
+      </select>
+    </label>
+    <label class="ctl">Left
+      <select id="leftPlanner" class="planner"></select>
+    </label>
+    <label class="ctl" id="rightLabel">Right
+      <select id="rightPlanner" class="planner"></select>
+    </label>
+    <label class="ctl">Camera
+      <select id="camera">
+        <option value="fit">Fit rollout</option>
+        <option value="follow">Follow ego</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+<main>
+  <section class="stage" id="stage">
+    <div class="pane" id="paneL">
+      <div class="pane-head">
+        <span class="pane-title" id="titleL"></span>
+        <span class="badges" id="badgesL"></span>
+      </div>
+      <canvas id="canvasL"></canvas>
+    </div>
+    <div class="pane" id="paneR">
+      <div class="pane-head">
+        <span class="pane-title" id="titleR"></span>
+        <span class="badges" id="badgesR"></span>
+      </div>
+      <canvas id="canvasR"></canvas>
+    </div>
+    <div class="legend" id="legend">
+      <span><i class="sw drivable"></i>Drivable area</span>
+      <span><i class="sw lane"></i>Lane centerline</span>
+      <span><i class="sw route"></i>Logged AV route</span>
+      <span><i class="sw trail"></i>Ego path so far</span>
+      <span><i class="sw future"></i>Remaining ego path</span>
+      <span><i class="sw vehicle"></i>Traffic</span>
+      <span><i class="sw shield"></i>Shield intervention</span>
+      <span><i class="sw mrm"></i>MRM fallback</span>
+      <span><i class="sw hit"></i>Collision / off-road</span>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card" id="scenarioCard">
+      <h2>Scenario</h2>
+      <div id="scenarioInfo"></div>
+    </div>
+    <div class="card">
+      <h2>Live telemetry <span class="muted" id="timeLabel"></span></h2>
+      <table class="tele" id="telemetry">
+        <thead><tr><th></th><th id="teleL"></th><th id="teleR"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Scenario outcome</h2>
+      <table class="tele outcome" id="outcome">
+        <thead><tr><th>Planner</th><th>Collision</th><th>Off-road</th><th>Progress</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="card keys">
+      <h2>Controls</h2>
+      <p><kbd>Space</kbd> play/pause &middot; <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> step &middot; drag to pan &middot; wheel to zoom</p>
+    </div>
+  </aside>
+</main>
+
+<footer class="transport">
+  <button id="play" type="button">Play</button>
+  <button id="back" type="button" title="Step back">&#9664;|</button>
+  <button id="fwd" type="button" title="Step forward">|&#9654;</button>
+  <span class="time" id="clock">0.0 s</span>
+  <input type="range" id="scrub" min="0" max="60" step="1" value="0" aria-label="Timeline">
+  <span class="time muted">6.0 s</span>
+  <label class="ctl">Speed
+    <select id="speed">
+      <option value="0.25">0.25x</option>
+      <option value="0.5">0.5x</option>
+      <option value="1" selected>1x</option>
+      <option value="2">2x</option>
+    </select>
+  </label>
+  <label class="ctl zoom">Zoom
+    <button id="zoomOut" type="button">&minus;</button>
+    <input type="range" id="zoom" min="0.5" max="6" step="0.1" value="1" aria-label="Zoom">
+    <button id="zoomIn" type="button">+</button>
+    <button id="zoomReset" type="button">Reset</button>
+  </label>
+</footer>
+<div id="loadError" class="load-error" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
