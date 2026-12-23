@@ -186,6 +186,18 @@ class RouteCenterline:
 def build_route(scenario: Scenario, extend: bool = True) -> tuple[RouteCenterline, str]:
     """Route centerline for the ego from the lane graph and the logged AV path."""
     ego = scenario.ego
-    ref, label = build_route_centerline(scenario.map, ego.xy, ego.heading)
-    pts = extend_route(ref.points) if extend else ref.points
+    try:
+        ref, label = build_route_centerline(scenario.map, ego.xy, ego.heading)
+        pts = extend_route(ref.points) if extend else ref.points
+    except ValueError:
+        # The logged AV path has fewer than two distinct points.
+        pts = np.zeros((0, 2))
+        label = "logged_path"
+    if len(_dedupe(pts)) < 2:
+        # The AV never moved and no lane route was found: use a straight line along its heading.
+        t = min(49, len(ego.xy) - 1)
+        origin = np.asarray(ego.xy[t], dtype=np.float64)
+        direction = np.array([math.cos(float(ego.heading[t])), math.sin(float(ego.heading[t]))])
+        pts = np.vstack([origin - 20.0 * direction, origin + ROUTE_EXTENSION_M * direction])
+        label = "stationary_heading"
     return RouteCenterline(pts), label
