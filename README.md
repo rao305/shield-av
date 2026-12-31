@@ -21,10 +21,6 @@ Side-by-side replays of held-out Argoverse 2 test scenarios (log-replay traffic)
 on the left, Learned + Safety Shield on the right. The dotted line ahead of the ego is its
 executed path over the next 1.5 s, and amber path segments mark shield interventions.
 
-![Scenario 01: Pure Learned hits the lead vehicle at 5.6 s, while Learned + Safety Shield brakes and stops behind it](docs/figures/replay_collision_avoided.gif)
-
-*Scenario 01 (Miami): Pure Learned rear-ends the lead vehicle at 5.6 s; the shield slows the ego and keeps it stopped behind the lead car.*
-
 ![Scenario 04: Pure Learned leaves the drivable area at 3.1 s, while Learned + Safety Shield stays in the lane](docs/figures/replay_offroad_prevented.gif)
 
 *Scenario 04 (Washington, DC): Pure Learned drifts off the drivable area at 3.1 s; the shield (amber) keeps the ego inside the lane.*
