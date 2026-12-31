@@ -6,6 +6,10 @@ a hard safety shield and evaluates the combination in closed loop on real Argove
 
 ![Scenario 01: Pure Learned hits the lead vehicle at 5.6 s, while Learned + Safety Shield brakes and stops behind it](docs/figures/readme_hero.gif)
 
+**Watch the 5-minute explainer.** Captions (.srt) are included in the release.
+
+[![Shield-av explainer video: AI alone hits the car ahead, while AI with the safety shield stops](docs/figures/explainer_thumbnail.jpg)](https://github.com/rao305/shield-av/releases/download/explainer-video/shield-av-explainer.mp4)
+
 The policy (110,972 parameters, NumPy inference) predicts 3 s of ego waypoints. At each 10 Hz
 tick the shield rolls the proposal through the bicycle model and checks kinematic limits,
 collisions with constant-velocity traffic predictions, and drivable-area clearance. A safe
