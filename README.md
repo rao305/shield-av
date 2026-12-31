@@ -4,6 +4,8 @@ An imitation-learned driving policy can look good open loop yet drift off its tr
 distribution once it controls the car. This project pairs a small behavior-cloning policy with
 a hard safety shield and evaluates the combination in closed loop on real Argoverse 2 logs.
 
+![Scenario 01: Pure Learned hits the lead vehicle at 5.6 s, while Learned + Safety Shield brakes and stops behind it](docs/figures/readme_hero.gif)
+
 The policy (110,972 parameters, NumPy inference) predicts 3 s of ego waypoints. At each 10 Hz
 tick the shield rolls the proposal through the bicycle model and checks kinematic limits,
 collisions with constant-velocity traffic predictions, and drivable-area clearance. A safe
